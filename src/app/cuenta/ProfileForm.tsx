@@ -1,19 +1,20 @@
 "use client";
 
 import { useActionState } from "react";
-import { CUSTOMER_TIERS, type Profile } from "@/lib/types";
+import type { Profile } from "@/lib/types";
 import { updateProfile, type FormState } from "./actions";
 import { ProfileFields } from "./ProfileFields";
 
 export function ProfileForm({ profile }: { profile: Profile | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, {});
   return (
-    <form action={action} className="flex max-w-sm flex-col gap-3">
-      {profile && <p className="text-sm">Rango de cliente: <strong>{CUSTOMER_TIERS[profile.customer_tier]}</strong></p>}
-      <ProfileFields profile={profile} />
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state.message && <p className="text-sm text-green-700">{state.message}</p>}
-      <button disabled={pending} className="self-start rounded border px-4 py-2">Guardar</button>
+    <form action={action} className="flex flex-col gap-4">
+      <ProfileFields profile={profile} values={state.error ? state.values : undefined} />
+      <div className="flex flex-wrap items-center gap-3" aria-live="polite">
+        <button disabled={pending} className="adm-btn">{pending ? "Guardando…" : "Guardar cambios"}</button>
+        {state.message && !pending && <span className="adm-ok py-1.5">✓ {state.message}</span>}
+      </div>
+      {state.error && <p role="alert" className="adm-err">{state.error}</p>}
     </form>
   );
 }

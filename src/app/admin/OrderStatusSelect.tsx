@@ -7,7 +7,7 @@ import { setOrderStatus } from "./actions";
 export function OrderStatusSelect({ orderId, status }: { orderId: string; status: OrderStatus }) {
   const [pending, start] = useTransition();
   return (
-    <select defaultValue={status} disabled={pending} className="rounded border px-2 py-1"
+    <select defaultValue={status} disabled={pending} className="adm-input py-1 text-sm font-bold"
       onChange={(e) => {
         const next = e.target.value as OrderStatus;
         // Marcar "pagado" a mano no descuenta stock: eso lo hace la confirmación de Mercado Pago.

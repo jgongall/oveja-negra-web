@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="Bandera de Chile">
+  <defs><clipPath id="c"><circle cx="12" cy="12" r="11"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="24" height="24" fill="#fff"/>
+    <rect y="12" width="24" height="12" fill="#D52B1E"/>
+    <rect width="12" height="12" fill="#0039A6"/>
+    <path fill="#fff" d="M7 3.2l.98 3.02h3.18l-2.57 1.87.98 3.02L7 9.24l-2.57 1.87.98-3.02-2.57-1.87h3.18z"/>
+  </g>
+  <circle cx="12" cy="12" r="11" fill="none" stroke="#5A3A24" stroke-width="1.5"/>
+</svg>

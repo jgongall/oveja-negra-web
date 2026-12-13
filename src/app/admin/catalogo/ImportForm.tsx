@@ -15,15 +15,15 @@ export function ImportForm() {
   }
 
   return (
-    <form action={submit} className="flex flex-col gap-3 rounded border p-4">
-      <input name="file" type="file" accept=".csv,text/csv" required />
-      <button disabled={pending} className="self-start rounded bg-cafe hover:bg-cafe-oscuro px-4 py-2 text-sm text-white disabled:opacity-50">
+    <form action={submit} className="adm-card flex flex-col gap-3">
+      <input className="adm-file" name="file" type="file" accept=".csv,text/csv" required />
+      <button disabled={pending} className="adm-btn self-start">
         {pending ? "Importando…" : "Importar"}
       </button>
-      {result.message && <p className="text-sm text-green-700">{result.message}</p>}
-      {result.error && <p className="text-sm text-red-600">{result.error}</p>}
+      {result.message && <p role="status" className="adm-ok">{result.message}</p>}
+      {result.error && <p role="alert" className="adm-err">{result.error}</p>}
       {result.errors && (
-        <ul className="list-disc pl-5 text-sm text-red-600">{result.errors.map((e) => <li key={e}>{e}</li>)}</ul>
+        <ul className="adm-err list-disc pl-8">{result.errors.map((e) => <li key={e}>{e}</li>)}</ul>
       )}
     </form>
   );

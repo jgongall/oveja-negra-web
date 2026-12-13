@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-const slides = [
-  { badge: "Envíos", title: "Llegamos hasta su camita", text: "Pide hoy y recíbelo en casa, en todo Chile.",
-    src: "/marca/carrusel/paquete-envio.svg", alt: "Caja de envío con moño rosa", href: "/tienda", bg: "bg-rosa-claro" },
+const slides: { badge?: string; title: string; text: string; src: string; alt: string; href: string; bg: string }[] = [
+  { title: "Envíos a todas las regiones", text: "Pide hoy y nos encargamos que lleguen a su destino.",
+    src: "/marca/carrusel/paquete-envio.svg", alt: "Caja de envío con moño rosa", href: "/contacto", bg: "bg-rosa-claro" },
   { badge: "Nueva colección", title: "Abrigaditos y regalones", text: "Polars y camisas para los días fríos.",
     src: "/marca/carrusel/gato-sueter.svg", alt: "Gato negro con suéter rosa", href: "/tienda?categoria=polars",
     bg: "bg-oliva-claro" },
@@ -28,8 +28,8 @@ export function HeroCarousel() {
     <section className="patron-huellas-oliva border-b-4 border-cafe px-4 py-8">
       <div className={`mx-auto flex max-w-5xl flex-col-reverse items-center gap-6 rounded-3xl border-2 border-cafe p-6 shadow-[0_4px_0_var(--color-cafe)] sm:flex-row sm:p-12 ${s.bg}`}>
         <div className="flex-1">
-          <span className="rounded-full bg-oliva-oscuro px-3 py-1 text-xs font-extrabold tracking-wide text-white uppercase">{s.badge}</span>
-          <h1 className="mt-4 text-3xl leading-tight font-extrabold text-oliva-oscuro sm:text-5xl">{s.title}</h1>
+          {s.badge && <span className="mb-4 inline-block rounded-full bg-oliva-oscuro px-3 py-1 text-xs font-extrabold tracking-wide text-white uppercase">{s.badge}</span>}
+          <h1 className=" text-3xl leading-tight font-extrabold text-oliva-oscuro sm:text-5xl">{s.title}</h1>
           <p className="mt-3 text-cafe">{s.text}</p>
           <Link href={s.href} className="mt-6 inline-block rounded-full border-2 border-cafe bg-oliva-oscuro px-5 py-2 text-sm font-bold text-white hover:bg-oliva">
             Más información

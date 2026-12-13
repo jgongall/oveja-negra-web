@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { coverOf, getProduct } from "@/lib/catalog";
 import { imageUrl, money } from "@/lib/format";
 import { PETS } from "@/lib/types";
@@ -16,10 +16,14 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
     <div className="grid gap-8 md:grid-cols-2">
       <div className="flex flex-col gap-2">
         {images.length === 0 && <div className="aspect-square rounded bg-crema" />}
-        {images.map((img) => (
+        {images.map((img) => {
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={img.id} src={imageUrl(img.path)} alt={img.alt || p.name} className="w-full rounded" />
-        ))}
+          const el = (<img key={img.id} src={imageUrl(img.path)} alt={img.alt || p.name} className="w-full rounded-2xl border-2 border-cafe" />);
+          // La portada comparte nombre con la de la tarjeta: el navegador la "vuela" de la grilla a la ficha.
+          return img.id === cover?.id
+            ? <ViewTransition key={img.id} name={`foto-/producto/${p.slug}`} share="morph" default="none">{el}</ViewTransition>
+            : el;
+        })}
       </div>
       <div className="flex flex-col gap-4">
         <div className="text-sm text-cafe/70">{p.categories?.name} · {PETS[p.pet]}</div>

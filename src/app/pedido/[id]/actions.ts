@@ -2,7 +2,7 @@
 
 import { createCheckout } from "@/lib/mercadopago";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
-import type { Order, OrderItem } from "@/lib/types";
+import { sizeLabel, type Order, type OrderItem } from "@/lib/types";
 
 /** Reintenta el pago de un pedido propio que sigue pendiente. */
 export async function retryPayment(orderId: string): Promise<{ url?: string; error?: string }> {
@@ -12,7 +12,7 @@ export async function retryPayment(orderId: string): Promise<{ url?: string; err
   if (!order || order.status !== "pendiente") return { error: "El pedido no está pendiente de pago." };
   try {
     const checkout = await createCheckout(order, order.order_items.map((i) => ({
-      title: `${i.product_name} (${i.size}${i.color ? `, ${i.color}` : ""})`, quantity: i.quantity,
+      title: `${i.product_name} (${sizeLabel(i.size)}${i.color ? `, ${i.color}` : ""})`, quantity: i.quantity,
       unit_price: Number(i.unit_price),
     })));
     if (!checkout) return { error: "Los pagos todavía no están configurados." };

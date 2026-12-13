@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { cart } from "@/lib/cart";
 import { money } from "@/lib/format";
-import { SIZES } from "@/lib/types";
+import { sizeLabel, SIZES } from "@/lib/types";
 
 type V = { id: number; size: string; color: string; stock: number; price: number };
 
@@ -19,11 +20,15 @@ export function AddToCart({ product, variants }: {
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-bold text-cafe">Talla</span>
+        <Link href="/tallas" className="text-sm font-bold text-cafe underline-offset-4 hover:underline">📏 ¿Cuál es mi talla?</Link>
+      </div>
       <div className="flex flex-wrap gap-2">
         {sorted.map((v) => (
           <button key={v.id} type="button" disabled={v.stock === 0} onClick={() => { setSelected(v); setQty(1); }}
             className={`rounded border px-3 py-1 text-sm disabled:opacity-40 ${selected?.id === v.id ? "bg-cafe hover:bg-cafe-oscuro text-white" : ""}`}>
-            {v.size}{v.color ? ` · ${v.color}` : ""}
+            {sizeLabel(v.size)}{v.color ? ` · ${v.color}` : ""}
           </button>
         ))}
       </div>

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { parseCsv } from "@/lib/csv";
 import { createClient } from "@/lib/supabase/server";
-import { ORDER_STATUS, SIZES, type OrderStatus } from "@/lib/types";
+import { instagramCode, ORDER_STATUS, SIZES, type OrderStatus } from "@/lib/types";
 
 // Todas las acciones usan el cliente del admin: RLS (is_admin) vuelve a verificar el rol en la base.
 
@@ -56,16 +56,17 @@ const ProductInput = z.object({
   description: z.string().max(5000),
   category_id: z.coerce.number().int().positive().nullable(),
   pet: z.enum(["perro", "gato", "ambos"]),
-  price: z.coerce.number().min(0),
+  price: z.coerce.number().int("el precio va en pesos, sin decimales").min(0),
   active: z.boolean(),
   featured: z.boolean(),
+  is_new: z.boolean(),
   variants: z.array(z.object({
     id: z.number().int().positive().optional(),
     size: z.enum(SIZES),
     color: z.string().trim().max(40),
     sku: z.string().trim().max(60),
     stock: z.coerce.number().int().min(0),
-    price_override: z.coerce.number().min(0).nullable(),
+    price_override: z.coerce.number().int("el precio va en pesos, sin decimales").min(0).nullable(),
   })).max(100),
 });
 
@@ -147,6 +148,45 @@ export async function deleteImage(imageId: number) {
   }
 }
 
+// ------------------------------------------------------------------ videos
+
+// El archivo lo sube el navegador directo a Storage (los videos superan el límite de body de las acciones);
+// aquí sólo se guarda la ruta, que debe tener la forma que genera VideoForm.
+const VIDEO_PATH = /^[0-9a-f-]{36}\.(mp4|webm|mov)$/;
+
+export async function saveVideo(id: number | null, form: FormData): Promise<AdminState> {
+  await requireAdmin();
+  const url = String(form.get("instagram_url") ?? "").trim();
+  const code = url ? instagramCode(url) : null;
+  if (url && !code) return { error: "El enlace debe ser de un reel o publicación de Instagram (instagram.com/reel/…)." };
+  const newPath = String(form.get("video_path") ?? "");
+  if (newPath && !VIDEO_PATH.test(newPath)) return { error: "Archivo de video inválido." };
+
+  const supabase = await createClient();
+  const old = id ? (await supabase.from("videos").select("video_path").eq("id", id).single()).data : null;
+  const video_path = newPath || old?.video_path || null;
+  if (!code && !video_path) return { error: "Agrega un enlace de Instagram o sube un archivo de video." };
+
+  const row = { title: String(form.get("title") ?? "").trim().slice(0, 120), instagram_code: code, video_path,
+    position: Number(form.get("position") ?? 0) || 0, active: form.get("active") === "on" };
+  const { error } = id ? await supabase.from("videos").update(row).eq("id", id)
+    : await supabase.from("videos").insert(row);
+  if (error) return { error: error.message };
+  if (newPath && old?.video_path && old.video_path !== newPath) await supabase.storage.from("videos").remove([old.video_path]);
+  revalidatePath("/admin/videos");
+  revalidatePath("/videos");
+  return { message: id ? "Video actualizado." : "Video agregado." };
+}
+
+export async function deleteVideo(id: number) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data } = await supabase.from("videos").delete().eq("id", id).select("video_path").single();
+  if (data?.video_path) await supabase.storage.from("videos").remove([data.video_path]);
+  revalidatePath("/admin/videos");
+  revalidatePath("/videos");
+}
+
 // ------------------------------------------------------------------ importar catálogo (CSV)
 
 // Una fila por variante; las filas con el mismo nombre (slug) forman un producto.
@@ -155,8 +195,9 @@ const CatalogRow = z.object({
   descripcion: z.string().max(5000).default(""),
   categoria: z.string().min(1, "falta la categoría"),
   mascota: z.string().transform((s) => s.toLowerCase() || "ambos").pipe(z.enum(["perro", "gato", "ambos"], "mascota debe ser perro, gato o ambos")),
-  precio: z.string().transform((s) => Number(s.replace(/[$.\s]/g, "").replace(",", "."))).pipe(z.number("precio inválido").min(0)),
-  talla: z.string().transform((s) => s.toUpperCase()).pipe(z.enum(SIZES, `talla debe ser ${SIZES.join(", ")}`)),
+  // Pesos chilenos: "$14.990", "14990" o "14 990"; el punto es separador de miles, no decimal.
+  precio: z.string().transform((s) => Number(s.replace(/[$.\s]/g, ""))).pipe(z.number("precio inválido").int("precio en pesos, sin decimales").min(0)),
+  talla: z.string().transform((s) => (s.toUpperCase() === "XXXL" ? "GOLDEN" : s.toUpperCase())).pipe(z.enum(SIZES, `talla debe ser ${SIZES.join(", ")}`)),
   color: z.string().max(40).default(""),
   sku: z.string().max(60).default(""),
   stock: z.string().transform((s) => Number(s || 0)).pipe(z.number("stock inválido").int().min(0)),

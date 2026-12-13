@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { dateTime, money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { ORDER_STATUS, type Order, type OrderItem } from "@/lib/types";
+import { ORDER_STATUS, sizeLabel, type Order, type OrderItem } from "@/lib/types";
 import { PayButton } from "./PayButton";
 
 async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -35,17 +35,23 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
       <ul className="divide-y">
         {order.order_items.map((i) => (
           <li key={i.id} className="flex justify-between py-2">
-            <span>{i.quantity} × {i.product_name} ({i.size}{i.color ? `, ${i.color}` : ""})</span>
+            <span>{i.quantity} × {i.product_name} ({sizeLabel(i.size)}{i.color ? `, ${i.color}` : ""})</span>
             <span>{money(i.unit_price * i.quantity)}</span>
           </li>
         ))}
         <li className="flex justify-between py-2 font-semibold"><span>Total</span><span>{money(order.total)}</span></li>
       </ul>
       <div className="text-sm">
-        <div className="font-semibold">Envío</div>
+        <div className="font-semibold">{a.gift ? "🎁 Regalo para" : "Envío"}</div>
         <div>{order.full_name} · {order.phone}</div>
         <div>{a.street}, {a.city}{a.region ? `, ${a.region}` : ""} {a.postal_code}</div>
         {a.notes && <div className="text-cafe/70">{a.notes}</div>}
+        {a.gift && (
+          <div className="mt-2 rounded-xl border-2 border-dashed border-rosa bg-rosa-claro p-3">
+            {a.gift.from && <div><span className="font-semibold">De parte de:</span> {a.gift.from}</div>}
+            {a.gift.message && <div className="whitespace-pre-line italic">“{a.gift.message}”</div>}
+          </div>
+        )}
       </div>
     </div>
   );

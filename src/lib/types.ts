@@ -1,7 +1,10 @@
 // Tipos de las tablas (a mano; se pueden generar con `npx supabase gen types typescript`).
 
-export const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"] as const;
+// GOLDEN = la más grande (referencia: un golden retriever); medidas en lib/tallas.ts.
+export const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "GOLDEN"] as const;
 export type Size = (typeof SIZES)[number];
+/** Nombre visible de una talla: GOLDEN se guarda así y se muestra con su equivalente XXXL. */
+export const sizeLabel = (s: string) => (s === "GOLDEN" ? "GOLDEN (XXXL)" : s);
 export const PETS = { perro: "Perro", gato: "Gato", ambos: "Perro y gato" } as const;
 export type Pet = keyof typeof PETS;
 export const CUSTOMER_TIERS = { basico: "Básico", habitual: "Habitual", super: "Súper" } as const;
@@ -22,14 +25,16 @@ export type ProductImage = { id: number; product_id: number; path: string; alt: 
 
 export type Product = {
   id: number; slug: string; name: string; description: string; category_id: number | null; pet: Pet;
-  price: number; active: boolean; featured: boolean; created_at: string; updated_at: string;
+  price: number; active: boolean; featured: boolean; is_new: boolean; created_at: string; updated_at: string;
 };
 
 export type ProductWithDetails = Product & {
   product_variants: Variant[]; product_images: ProductImage[]; categories: Pick<Category, "slug" | "name"> | null;
 };
 
-export type ShippingAddress = { street: string; city: string; region: string; postal_code: string; notes: string };
+/** Pedido de regalo: se envía a otra persona (nombre/fono/dirección del pedido son los de quien recibe). */
+export type Gift = { from: string; message: string };
+export type ShippingAddress = { street: string; city: string; region: string; postal_code: string; notes: string; gift?: Gift };
 
 export type Order = {
   id: string; user_id: string | null; status: OrderStatus; email: string; full_name: string; phone: string;
@@ -46,3 +51,12 @@ export type Profile = {
   id: string; full_name: string; age: number | null; customer_tier: CustomerTier; address: string; city: string;
   region: string; phone: string; role: "cliente" | "admin";
 };
+
+export type Video = {
+  id: number; title: string; instagram_code: string | null; video_path: string | null;
+  position: number; active: boolean; created_at: string;
+};
+
+/** Código de un reel/post a partir de su enlace (instagram.com/reel/<código>/, /reels/, /p/); null si no es válido. */
+export const instagramCode = (url: string) =>
+  url.trim().match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/)?.[1] ?? null;

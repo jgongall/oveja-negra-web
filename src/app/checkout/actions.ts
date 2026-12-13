@@ -4,6 +4,7 @@ import { z } from "zod";
 import { variantPrice } from "@/lib/format";
 import { createCheckout } from "@/lib/mercadopago";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { sizeLabel } from "@/lib/types";
 
 const Input = z.object({
   lines: z.array(z.object({ variantId: z.number().int().positive(), quantity: z.number().int().min(1).max(99) }))
@@ -15,6 +16,7 @@ const Input = z.object({
   region: z.string().trim().max(80),
   postal_code: z.string().trim().max(20),
   notes: z.string().trim().max(500),
+  gift: z.object({ from: z.string().trim().max(80), message: z.string().trim().max(300) }).nullable(),
 });
 
 export type CheckoutResult = { error: string } | { orderId: string; payUrl: string | null };
@@ -45,7 +47,7 @@ export async function placeOrder(raw: unknown): Promise<CheckoutResult> {
     const v = byId.get(line.variantId);
     if (!v || !v.products.active) return { error: "Un producto del carrito ya no está disponible." };
     if (v.stock < line.quantity) {
-      return { error: `No hay stock suficiente de ${v.products.name} (talla ${v.size}): quedan ${v.stock}.` };
+      return { error: `No hay stock suficiente de ${v.products.name} (talla ${sizeLabel(v.size)}): quedan ${v.stock}.` };
     }
     items.push({ variant_id: v.id, product_name: v.products.name, size: v.size, color: v.color,
       unit_price: variantPrice(v.products.price, v.price_override), quantity: line.quantity });
@@ -57,7 +59,7 @@ export async function placeOrder(raw: unknown): Promise<CheckoutResult> {
   const { data: order, error } = await admin.from("orders").insert({
     user_id: user.id, email: user.email, full_name: data.full_name, phone: data.phone, total,
     shipping_address: { street: data.street, city: data.city, region: data.region, postal_code: data.postal_code,
-      notes: data.notes },
+      notes: data.notes, ...(data.gift && { gift: data.gift }) },
   }).select("id").single();
   if (error || !order) return { error: "No se pudo crear el pedido. Intenta de nuevo." };
 
@@ -69,7 +71,7 @@ export async function placeOrder(raw: unknown): Promise<CheckoutResult> {
 
   try {
     const checkout = await createCheckout({ id: order.id, email: user.email },
-      items.map((i) => ({ title: `${i.product_name} (${i.size}${i.color ? `, ${i.color}` : ""})`,
+      items.map((i) => ({ title: `${i.product_name} (${sizeLabel(i.size)}${i.color ? `, ${i.color}` : ""})`,
         quantity: i.quantity, unit_price: i.unit_price })));
     if (checkout) await admin.from("orders").update({ mp_preference_id: checkout.preferenceId }).eq("id", order.id);
     return { orderId: order.id, payUrl: checkout?.url ?? null };

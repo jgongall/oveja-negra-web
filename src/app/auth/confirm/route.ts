@@ -14,5 +14,8 @@ export async function GET(request: NextRequest) {
     : tokenHash && type
       ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
       : { error: new Error("enlace inválido") };
-  return NextResponse.redirect(new URL(error ? "/cuenta?error=confirmacion" : "/cuenta", url));
+  // `next` sólo puede ser una ruta interna (p. ej. /cuenta/clave tras "olvidé mi contraseña").
+  const next = url.searchParams.get("next") ?? "";
+  const dest = next.startsWith("/") && !next.startsWith("//") ? next : "/cuenta?confirmado=1";
+  return NextResponse.redirect(new URL(error ? "/cuenta?error=confirmacion" : dest, url));
 }

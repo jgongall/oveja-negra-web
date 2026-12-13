@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { MercadoPagoConfig, Payment, Preference } from "mercadopago";
 import { env, serverEnv } from "@/lib/env";
+import { CURRENCY } from "@/lib/format";
 
 function client() {
   const { mpAccessToken } = serverEnv();
@@ -19,7 +20,7 @@ export async function createCheckout(order: { id: string; email: string },
   const publicUrl = !env.siteUrl.includes("localhost");
   const pref = await new Preference(mp).create({
     body: {
-      items: items.map((i, n) => ({ id: String(n + 1), ...i, currency_id: process.env.NEXT_PUBLIC_CURRENCY ?? "CLP" })),
+      items: items.map((i, n) => ({ id: String(n + 1), ...i, currency_id: CURRENCY })),
       payer: { email: order.email },
       external_reference: order.id,
       ...(publicUrl && {

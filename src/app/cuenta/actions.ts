@@ -5,7 +5,11 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-export type FormState = { error?: string; message?: string };
+/** `values`: lo que escribió el usuario (sin contraseña), para no borrarlo si hay un error. */
+export type FormState = { error?: string; message?: string; values?: Record<string, string> };
+
+const PROFILE_KEYS = ["full_name", "age", "address", "city", "region", "phone"];
+const keep = (form: FormData, keys: string[]) => Object.fromEntries(keys.map((k) => [k, String(form.get(k) ?? "")]));
 
 /** Sólo rutas internas (evita redirecciones abiertas). */
 const safeNext = (v: FormDataEntryValue | null) => {
@@ -25,7 +29,7 @@ const profileSchema = z.object({
 
 function parseProfile(form: FormData) {
   const result = profileSchema.safeParse(
-    Object.fromEntries(["full_name", "age", "address", "city", "region", "phone"].map((k) => [k, String(form.get(k) ?? "")])));
+    keep(form, PROFILE_KEYS));
   return result.success ? { data: result.data } : { error: result.error.issues[0].message };
 }
 
@@ -34,15 +38,20 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const { error } = await supabase.auth.signInWithPassword({
     email: String(form.get("email")), password: String(form.get("password")),
   });
-  if (error) return { error: "Correo o contraseña incorrectos." };
+  if (error) {
+    return { values: keep(form, ["email"]), error: error.code === "email_not_confirmed"
+      ? "Aún no confirmas tu correo: revisa tu bandeja (y spam) y abre el enlace que te enviamos."
+      : "Correo o contraseña incorrectos." };
+  }
   redirect(safeNext(form.get("next")));
 }
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
+  const values = keep(form, ["email", ...PROFILE_KEYS]);
   const password = String(form.get("password"));
-  if (password.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+  if (password.length < 8) return { values, error: "La contraseña debe tener al menos 8 caracteres." };
   const profile = parseProfile(form);
-  if ("error" in profile) return { error: profile.error };
+  if ("error" in profile) return { values, error: profile.error };
   const supabase = await createClient();
   // El trigger handle_new_user copia esta metadata a profiles.
   const { data, error } = await supabase.auth.signUp({
@@ -52,8 +61,11 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
       emailRedirectTo: `${env.siteUrl}/auth/confirm`,
     },
   });
-  if (error) return { error: error.message };
-  if (!data.session) return { message: "Te enviamos un correo para confirmar tu cuenta." };
+  if (error) {
+    return { values, error: error.code === "user_already_exists"
+      ? "Ya existe una cuenta con ese correo. Ingresa o recupera tu contraseña." : error.message };
+  }
+  if (!data.session) return { message: String(form.get("email")) }; // la pantalla pide confirmar el correo
   redirect(safeNext(form.get("next")));
 }
 
@@ -63,6 +75,27 @@ export async function signOut() {
   redirect("/");
 }
 
+/** Envía el correo para crear una contraseña nueva. Siempre responde igual, para no revelar qué correos existen. */
+export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {
+  const email = String(form.get("email") ?? "").trim();
+  if (!z.email().safeParse(email).success) return { values: { email }, error: "Escribe un correo válido." };
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${env.siteUrl}/auth/confirm?next=/cuenta/clave` });
+  return { message: email };
+}
+
+export async function updatePassword(_: FormState, form: FormData): Promise<FormState> {
+  const password = String(form.get("password"));
+  if (password.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { error: error.code === "same_password" ? "La contraseña nueva debe ser distinta a la anterior."
+      : "El enlace venció. Pide uno nuevo desde «¿Olvidaste tu contraseña?»." };
+  }
+  redirect("/cuenta?clave=ok");
+}
+
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -70,5 +103,5 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   const profile = parseProfile(form);
   if ("error" in profile) return { error: profile.error };
   const { error } = await supabase.from("profiles").update(profile.data).eq("id", user.id);
-  return error ? { error: error.message } : { message: "Datos guardados." };
+  return error ? { error: error.message } : { message: "¡Datos guardados!" };
 }

@@ -18,7 +18,8 @@ const samples = [
 const perks: { icon: IconName; title: string; text: string }[] = [
   { icon: "tallas", title: "Tallas para todos", text: "Desde gatitos hasta perros grandes." },
   { icon: "huella", title: "Telas suaves", text: "Cómodas para jugar y dormir." },
-  { icon: "envio", title: "Envíos", text: "A todo Chile." },
+  { icon: "regalo", title: "Pide para regalo", text: "Lo enviamos a quien tú indiques." },
+  { icon: "envio", title: "Envíos a todas las regiones", text: "Pide hoy y nos encargamos que lleguen a su destino." },
 ];
 
 const filters = [
@@ -67,7 +68,7 @@ export default function Home(props: PageProps<"/">) {
         <Suspense fallback={<p>Cargando…</p>}>
           <Favorites searchParams={props.searchParams as Promise<{ mascota?: string }>} />
         </Suspense>
-        <div className="mt-12 grid gap-4 sm:grid-cols-3">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {perks.map((p) => (
             <div key={p.title} className="flex items-center gap-3 rounded-2xl border-2 border-cafe bg-oliva-claro p-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-cafe bg-rosa">

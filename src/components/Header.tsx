@@ -6,10 +6,10 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
 const links = [
-  { href: "/tienda?mascota=perro", label: "Perros" },
-  { href: "/tienda?mascota=gato", label: "Gatos" },
-  { href: "/tienda", label: "Novedades" },
-  { href: "#contacto", label: "Contacto" },
+  { href: "/tienda", label: "Tienda" },
+  { href: "/tallas", label: "Tallas" },
+  { href: "/videos", label: "Videos" },
+  { href: "/contacto", label: "Contáctanos" },
 ];
 
 const roundButton = "flex h-8 w-8 items-center justify-center rounded-full border-2 border-cafe bg-rosa hover:bg-rosa-claro";
@@ -33,7 +33,7 @@ export function Header() {
         <Logo />
         <span className="flex-1" />
         <div className="hidden gap-5 sm:flex">
-          {links.map((l) => <Link key={l.label} href={l.href} className="hover:underline">{l.label}</Link>)}
+          {links.map((l) => <Link key={l.label} href={l.href} className="underline-offset-4 transition hover:-translate-y-0.5 hover:underline">{l.label}</Link>)}
         </div>
         <Suspense fallback={null}><AccountLinks /></Suspense>
         <CartBadge className={roundButton} />

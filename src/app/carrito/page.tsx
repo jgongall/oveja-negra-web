@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { cart, cartTotal, useCart } from "@/lib/cart";
 import { imageUrl, money } from "@/lib/format";
+import { sizeLabel } from "@/lib/types";
 
 export default function CarritoPage() {
   const lines = useCart();
@@ -25,7 +26,7 @@ export default function CarritoPage() {
           </div>
           <div className="flex-1">
             <Link href={`/producto/${l.slug}`} className="font-medium hover:underline">{l.name}</Link>
-            <div className="text-sm text-cafe/70">Talla {l.size}{l.color ? ` · ${l.color}` : ""} · {money(l.price)}</div>
+            <div className="text-sm text-cafe/70">Talla {sizeLabel(l.size)}{l.color ? ` · ${l.color}` : ""} · {money(l.price)}</div>
           </div>
           <input type="number" min={1} max={99} value={l.quantity} aria-label="Cantidad"
             onChange={(e) => cart.setQuantity(l.variantId, Number(e.target.value) || 1)} className="w-16 rounded border px-2 py-1" />

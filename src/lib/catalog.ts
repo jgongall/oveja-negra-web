@@ -10,7 +10,7 @@ export async function getCategories() {
   return (data ?? []) as Category[];
 }
 
-export async function getProducts(opts: { category?: string; pet?: string; q?: string; featured?: boolean } = {}) {
+export async function getProducts(opts: { category?: string; pet?: string; q?: string; featured?: boolean; onlyNew?: boolean } = {}) {
   const supabase = await createClient();
   // Con filtro de categoría, !inner descarta los productos de otras categorías.
   const select = opts.category ? PRODUCT_SELECT.replace("categories(", "categories!inner(") : PRODUCT_SELECT;
@@ -18,6 +18,7 @@ export async function getProducts(opts: { category?: string; pet?: string; q?: s
   if (opts.category) query = query.eq("categories.slug", opts.category);
   if (opts.pet === "perro" || opts.pet === "gato") query = query.in("pet", [opts.pet, "ambos"]);
   if (opts.featured) query = query.eq("featured", true).limit(8);
+  if (opts.onlyNew) query = query.eq("is_new", true); // marcado a mano en el admin
   if (opts.q) query = query.ilike("name", `%${opts.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
   const { data, error } = await query;
   if (error) throw error;

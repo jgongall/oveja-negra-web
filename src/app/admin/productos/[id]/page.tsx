@@ -22,23 +22,23 @@ async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-8">
       <ProductForm product={p} categories={categories} />
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Fotos</h2>
+      <section className="adm-card flex max-w-3xl flex-col gap-3">
+        <h2 className="font-extrabold text-cafe">Fotos</h2>
         <div className="flex flex-wrap gap-3">
           {images.map((img) => (
             <div key={img.id} className="flex w-32 flex-col gap-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl(img.path)} alt={img.alt} className="h-32 w-32 rounded object-cover" />
+              <img src={imageUrl(img.path)} alt={img.alt} className="h-32 w-32 rounded-xl border-2 border-cafe object-cover" />
               <form action={deleteImage.bind(null, img.id)}>
-                <button className="text-xs text-red-600 hover:underline">Quitar</button>
+                <button className="adm-btn-danger text-xs">Quitar</button>
               </form>
             </div>
           ))}
         </div>
         <UploadImage productId={p.id} />
       </section>
-      <form action={deleteProduct.bind(null, p.id)} className="border-t pt-4">
-        <button className="text-sm text-red-600 hover:underline">Eliminar producto</button>
+      <form action={deleteProduct.bind(null, p.id)} className="flex max-w-3xl flex-col items-start gap-1 rounded-2xl border-2 border-dashed border-red-300 p-4">
+        <button className="adm-btn-danger border-2 border-red-300">Eliminar producto</button>
         <p className="text-xs text-cafe/70">Los pedidos anteriores conservan nombre, talla y precio.</p>
       </form>
     </div>
