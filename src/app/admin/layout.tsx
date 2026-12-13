@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
-import { AdminNav } from "./AdminNav";
+import { AdminNav, AdminNavList } from "./AdminNav";
 
 async function Guard({ children }: { children: React.ReactNode }) {
   const session = await getSession();
@@ -19,7 +19,8 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <p className="font-script text-3xl font-bold text-cafe">Administración</p>
-        <AdminNav />
+        {/* usePathname() necesita <Suspense> con cacheComponents (si no, falla el build). */}
+        <Suspense fallback={<AdminNavList />}><AdminNav /></Suspense>
       </div>
       <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-oliva-claro" aria-label="Cargando…" />}><Guard>{children}</Guard></Suspense>
     </div>

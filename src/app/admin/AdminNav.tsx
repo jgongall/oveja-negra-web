@@ -14,7 +14,11 @@ const items: { href: string; label: string; icon: IconName }[] = [
 
 /** Menú del admin: resalta la sección actual (también en subpáginas, p. ej. /admin/productos/123). */
 export function AdminNav() {
-  const path = usePathname();
+  return <AdminNavList path={usePathname()} />;
+}
+
+/** Sin `path` (fallback del <Suspense> en el prerender) no resalta ninguna sección. */
+export function AdminNavList({ path = "" }: { path?: string }) {
   return (
     <nav aria-label="Administración" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex w-max gap-2 rounded-full border-2 border-cafe bg-white p-1.5 shadow-[0_3px_0_var(--color-cafe)]">
