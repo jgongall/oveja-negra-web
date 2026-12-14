@@ -122,20 +122,24 @@ function AgeInput({ initial }: { initial: string }) {
 
 /** Región y comuna encadenadas: la comuna se habilita al elegir la región y se reinicia si la región cambia. */
 export function RegionComuna({ region: r0, city: c0 }: { region: string; city: string }) {
-  const [region, setRegion] = useState(REGIONES.includes(r0) ? r0 : "");
-  const [city, setCity] = useState(region && COMUNAS[region].includes(c0) ? c0 : "");
+  // Listas NO controladas (defaultValue): cuando una acción falla, React reinicia el formulario, y una lista controlada
+  // volvía a la primera opción ("Arica y Parinacota"). Con defaultValue el reinicio vuelve a lo que se había enviado.
+  const r = REGIONES.includes(r0) ? r0 : "";
+  const [region, setRegion] = useState(r);
+  const city = region === r && COMUNAS[r]?.includes(c0) ? c0 : "";
   return (
     <>
       <Field label="Región" required error="Elige tu región.">
-        <select name="region" value={region} required autoComplete="address-level1" className={`${inputClass} select-marca`}
-          onChange={(e) => { setRegion(e.target.value); setCity(""); }}>
+        <select name="region" defaultValue={r} required autoComplete="address-level1" className={`${inputClass} select-marca`}
+          onChange={(e) => setRegion(e.target.value)}>
           <option value="" disabled>Selecciona tu región</option>
           {REGIONES.map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
       </Field>
       <Field label="Comuna" required error="Elige tu comuna." hint={region ? undefined : "Primero elige la región."}>
-        <select name="city" value={city} required disabled={!region} autoComplete="address-level2" className={`${inputClass} select-marca`}
-          onChange={(e) => setCity(e.target.value)}>
+        {/* key: al cambiar de región se crea de nuevo, vacía y con las comunas de la región nueva. */}
+        <select key={region} name="city" defaultValue={city} required disabled={!region} autoComplete="address-level2"
+          className={`${inputClass} select-marca`}>
           <option value="" disabled>{region ? "Selecciona tu comuna" : "—"}</option>
           {(COMUNAS[region] ?? []).map((x) => <option key={x} value={x}>{x}</option>)}
         </select>

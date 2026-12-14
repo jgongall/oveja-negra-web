@@ -69,8 +69,12 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     },
   });
   if (error) {
-    return { values, error: error.code === "user_already_exists"
-      ? "Ya existe una cuenta con ese correo. Ingresa o recupera tu contraseña." : error.message };
+    if (error.code === "user_already_exists") return { values, error: "Ya existe una cuenta con ese correo. Ingresa o recupera tu contraseña." };
+    // Falla del servidor de correo (SMTP) de Supabase: el detalle técnico queda en Supabase → Logs → Auth.
+    if (/sending .*email/i.test(error.message)) {
+      return { values, error: "No pudimos enviarte el correo de confirmación. Intenta de nuevo en unos minutos; si sigue pasando, escríbenos por WhatsApp." };
+    }
+    return { values, error: error.message };
   }
   if (!data.session) return { message: String(form.get("email")) }; // la pantalla pide confirmar el correo
   redirect(safeNext(form.get("next")));
