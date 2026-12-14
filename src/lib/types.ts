@@ -50,6 +50,7 @@ export type OrderItem = {
 export type Profile = {
   id: string; full_name: string; age: number | null; customer_tier: CustomerTier; address: string; city: string;
   region: string; phone: string; role: "cliente" | "admin";
+  delivery_notes?: string; // se lee aparte (no está en getSession)
 };
 
 export type Video = {
@@ -60,3 +61,9 @@ export type Video = {
 /** Código de un reel/post a partir de su enlace (instagram.com/reel/<código>/, /reels/, /p/); null si no es válido. */
 export const instagramCode = (url: string) =>
   url.trim().match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/)?.[1] ?? null;
+
+export const BANNER_BG = { rosa: "bg-rosa-claro", oliva: "bg-oliva-claro", crema: "bg-crema" } as const;
+export type Banner = {
+  id: number; badge: string; title: string; text: string; image: string; alt: string; href: string; cta: string;
+  bg: keyof typeof BANNER_BG; position: number; active: boolean;
+};

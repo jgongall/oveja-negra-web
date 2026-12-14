@@ -61,7 +61,7 @@ export default function TallasPage() {
         <Titulo paso="Paso 1" titulo="Cómo medir a tu perro" />
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,518px)_1fr]">
           <Image src="/marca/tallas/como-medir.webp" alt="Perro con las 4 medidas marcadas: 1 pecho, 2 cuello, 3 espalda y 4 pata delantera"
-            width={518} height={712} className="aparece w-full rounded-3xl border-2 border-cafe shadow-[0_5px_0_var(--color-cafe)] lg:sticky lg:top-6" />
+            width={518} height={712} className="aparece w-full rounded-3xl border-2 border-cafe shadow-[0_5px_0_var(--color-cafe)] lg:sticky lg:top-24" />
           <ol className="flex flex-col gap-4">
             {PASOS.map((p) => (
               <li key={p.n} className="aparece group flex gap-4 rounded-3xl border-2 border-cafe bg-white p-5 shadow-[0_3px_0_var(--color-cafe)]">

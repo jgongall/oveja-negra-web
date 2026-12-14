@@ -14,8 +14,8 @@ const PERKS = [
   { icon: "estrella", text: "Beneficios según tu rango de cliente" },
 ] as const;
 
-export function AuthForms({ next, notice }: { next: string; notice?: { kind: "ok" | "error"; text: string } }) {
-  const [mode, setMode] = useState<Mode>("in");
+export function AuthForms({ next, notice, signup }: { next: string; notice?: { kind: "ok" | "error"; text: string }; signup?: boolean }) {
+  const [mode, setMode] = useState<Mode>(signup ? "up" : "in");
   return (
     <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border-2 border-cafe bg-white shadow-[0_5px_0_var(--color-cafe)] lg:grid-cols-[2fr_3fr]">
       {/* Panel de marca */}

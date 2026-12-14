@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import { Dancing_Script, Nunito } from "next/font/google";
+import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import "./globals.css";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ViewTransition enter="pagina-entra" exit="pagina-sale" default="none">{children}</ViewTransition>
         </main>
         <Footer />
+        <BackToTop />
       </body>
     </html>
   );

@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { Icon, type IconName } from "@/components/Icon";
 import { ProductCardView, ProductGrid } from "@/components/ProductCard";
-import { getProducts } from "@/lib/catalog";
+import { WelcomePopup } from "@/components/WelcomePopup";
+import { getSession } from "@/lib/auth";
+import { getBanners, getProducts } from "@/lib/catalog";
 
 // Ilustraciones de muestra (public/marca/productos) mientras la tienda no tiene productos destacados.
 const samples = [
@@ -55,15 +57,33 @@ async function Favorites({ searchParams }: { searchParams: Promise<{ mascota?: s
           </div>
         )}
       </div>
+      <div className="mt-8 text-center">
+        <Link href="/tienda" className="inline-block rounded-full border-2 border-cafe bg-oliva-oscuro px-8 py-3 font-extrabold text-white shadow-[0_4px_0_var(--color-cafe)] transition hover:-translate-y-0.5 hover:bg-oliva">
+          Ver toda la tienda →
+        </Link>
+      </div>
     </>
   );
+}
+
+async function Banners() {
+  const slides = await getBanners();
+  return <HeroCarousel slides={slides.length ? slides : undefined} />;
+}
+
+/** Ventana de bienvenida para crear cuenta; sólo para visitantes sin sesión. */
+async function JoinBanner() {
+  if (await getSession()) return null;
+  return <WelcomePopup />;
 }
 
 export default function Home(props: PageProps<"/">) {
   return (
     // La portada ocupa todo el ancho: sale del contenedor de <main> (margen negativo de medio viewport).
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
-      <HeroCarousel />
+      <Suspense fallback={<div className="patron-huellas-oliva h-[34rem] border-b-4 border-cafe sm:h-[26rem]" aria-label="Cargando…" />}>
+        <Banners />
+      </Suspense>
       <div className="mx-auto max-w-6xl px-4 py-10">
         <Suspense fallback={<p>Cargando…</p>}>
           <Favorites searchParams={props.searchParams as Promise<{ mascota?: string }>} />
@@ -81,6 +101,9 @@ export default function Home(props: PageProps<"/">) {
             </div>
           ))}
         </div>
+        <Suspense fallback={null}>
+          <JoinBanner />
+        </Suspense>
       </div>
     </div>
   );

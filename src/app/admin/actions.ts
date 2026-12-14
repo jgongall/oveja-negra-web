@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { parseCsv } from "@/lib/csv";
+import { imageKind } from "@/lib/image-signature";
+import { verifyStoredImage } from "@/lib/stored-image";
 import { createClient } from "@/lib/supabase/server";
 import { instagramCode, ORDER_STATUS, SIZES, type OrderStatus } from "@/lib/types";
 
@@ -120,16 +122,19 @@ export async function deleteProduct(id: number) {
 
 // ------------------------------------------------------------------ fotos
 
-const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
 
 export async function uploadImage(productId: number, form: FormData): Promise<AdminState> {
   await requireAdmin();
   const file = form.get("file");
-  if (!(file instanceof File) || !IMAGE_TYPES[file.type]) return { error: "Sube una imagen JPG, PNG o WebP." };
+  if (!(file instanceof File)) return { error: "Sube una imagen JPG, PNG o WebP." };
   if (file.size > 5 * 1024 * 1024) return { error: "La imagen supera 5 MB." };
+  // El tipo sale de la firma real del archivo, no del nombre ni de lo que declara el navegador.
+  const kind = imageKind(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (!kind) return { error: "El archivo no es una imagen JPG, PNG o WebP válida." };
   const supabase = await createClient();
-  const path = `${productId}/${crypto.randomUUID()}.${IMAGE_TYPES[file.type]}`;
-  const { error } = await supabase.storage.from("productos").upload(path, file, { contentType: file.type });
+  const path = `${productId}/${crypto.randomUUID()}.${kind}`;
+  const { error } = await supabase.storage.from("productos").upload(path, file, { contentType: MIME[kind] });
   if (error) return { error: error.message };
   const { count } = await supabase.from("product_images").select("*", { count: "exact", head: true }).eq("product_id", productId);
   await supabase.from("product_images").insert({ product_id: productId, path, alt: String(form.get("alt") ?? ""),
@@ -185,6 +190,86 @@ export async function deleteVideo(id: number) {
   if (data?.video_path) await supabase.storage.from("videos").remove([data.video_path]);
   revalidatePath("/admin/videos");
   revalidatePath("/videos");
+}
+
+// ------------------------------------------------------------------ usuarios (rango y puntos)
+
+const CustomerInput = z.object({
+  userId: z.uuid(),
+  tier: z.enum(["basico", "habitual", "super"]),
+  tierBefore: z.string(),
+  points: z.coerce.number().int("Los puntos deben ser un número entero.").min(0, "Los puntos no pueden ser negativos.").max(100000),
+});
+
+/** Cambia rango y puntos con las funciones SQL que verifican is_admin() (las columnas no tienen grant update). */
+export async function saveCustomer(_: AdminState, form: FormData): Promise<AdminState> {
+  await requireAdmin();
+  const parsed = CustomerInput.safeParse({ userId: form.get("userId"), tier: form.get("tier"), tierBefore: form.get("tierBefore") ?? "", points: form.get("points") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { userId, tier, tierBefore, points } = parsed.data;
+  const supabase = await createClient();
+  // Primero los puntos (pueden subir el rango solo). El rango sólo se fija si el admin lo cambió: así no anula la
+  // subida automática cuando sólo se editan puntos, y una decisión manual (p. ej. bajar el rango) sí gana.
+  const a = await supabase.rpc("set_customer_points", { p_user_id: userId, p_points: points });
+  if (a.error) return { error: a.error.message };
+  if (tier !== tierBefore) {
+    const b = await supabase.rpc("set_customer_tier", { p_user_id: userId, p_tier: tier });
+    if (b.error) return { error: b.error.message };
+  }
+  revalidatePath("/admin/usuarios");
+  return { message: "Guardado" };
+}
+
+// ------------------------------------------------------------------ banners (carrusel de la portada)
+
+// La imagen la sube el navegador a Storage (como los videos); aquí sólo se acepta la ruta con la forma de BannerForm.
+const BANNER_IMAGE = /^[0-9a-f-]{36}\.(jpg|png|webp)$/;
+
+const BannerInput = z.object({
+  badge: z.string().trim().max(60),
+  title: z.string().trim().min(1, "Falta el título.").max(90),
+  text: z.string().trim().max(200),
+  alt: z.string().trim().max(120),
+  // Sólo enlaces internos: evita que el banner mande a otro sitio.
+  href: z.string().trim().regex(/^\/(?!\/)/, "El enlace debe ser una página de la tienda, por ejemplo /tienda o /tallas."),
+  cta: z.string().trim().min(1, "Falta el texto del botón.").max(30),
+  bg: z.enum(["rosa", "oliva", "crema"]),
+  position: z.coerce.number().int(),
+});
+
+export async function saveBanner(id: number | null, form: FormData): Promise<AdminState> {
+  await requireAdmin();
+  const parsed = BannerInput.safeParse(Object.fromEntries(
+    ["badge", "title", "text", "alt", "href", "cta", "bg", "position"].map((k) => [k, String(form.get(k) ?? "")])));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const newImage = String(form.get("image") ?? "");
+  if (newImage && !BANNER_IMAGE.test(newImage)) return { error: "Imagen inválida." };
+
+  const supabase = await createClient();
+  if (newImage && !(await verifyStoredImage(supabase, "banners", newImage))) {
+    return { error: "El archivo no es una imagen JPG, PNG o WebP válida." };
+  }
+  const old = id ? (await supabase.from("banners").select("image").eq("id", id).single()).data : null;
+  const image = newImage || old?.image;
+  if (!image) return { error: "Sube una imagen para el banner." };
+
+  const row = { ...parsed.data, image, active: form.get("active") === "on" };
+  const { error } = id ? await supabase.from("banners").update(row).eq("id", id) : await supabase.from("banners").insert(row);
+  if (error) return { error: error.message };
+  // Borra la imagen reemplazada sólo si estaba en Storage (las de /marca son del sitio).
+  if (newImage && old?.image && !old.image.startsWith("/")) await supabase.storage.from("banners").remove([old.image]);
+  revalidatePath("/admin/banners");
+  revalidatePath("/");
+  return { message: id ? "Banner actualizado." : "Banner agregado." };
+}
+
+export async function deleteBanner(id: number) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data } = await supabase.from("banners").delete().eq("id", id).select("image").single();
+  if (data?.image && !data.image.startsWith("/")) await supabase.storage.from("banners").remove([data.image]);
+  revalidatePath("/admin/banners");
+  revalidatePath("/");
 }
 
 // ------------------------------------------------------------------ importar catálogo (CSV)

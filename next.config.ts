@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Las fotos de producto pasan por una acción del servidor (tope por defecto: 1 MB); uploadImage acepta hasta 5 MB.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   async headers() {
     const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
     // CSP en modo "solo reportar": avisa en la consola del navegador sin bloquear; pasar a

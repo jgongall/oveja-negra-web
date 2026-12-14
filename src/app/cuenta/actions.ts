@@ -1,14 +1,16 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { env } from "@/lib/env";
+import { verifyStoredImage } from "@/lib/stored-image";
 import { createClient } from "@/lib/supabase/server";
 
 /** `values`: lo que escribió el usuario (sin contraseña), para no borrarlo si hay un error. */
 export type FormState = { error?: string; message?: string; values?: Record<string, string> };
 
-const PROFILE_KEYS = ["full_name", "age", "address", "city", "region", "phone"];
+const PROFILE_KEYS = ["full_name", "age", "address", "delivery_notes", "city", "region", "phone"];
 const keep = (form: FormData, keys: string[]) => Object.fromEntries(keys.map((k) => [k, String(form.get(k) ?? "")]));
 
 /** Sólo rutas internas (evita redirecciones abiertas). */
@@ -20,11 +22,13 @@ const safeNext = (v: FormDataEntryValue | null) => {
 // Datos del perfil que el cliente completa (al registrarse y en "Mis datos"). El rango lo asigna el admin.
 const profileSchema = z.object({
   full_name: z.string().trim().min(1, "Falta el nombre completo.").max(120),
-  age: z.union([z.literal("").transform(() => null), z.coerce.number().int().min(0).max(120)]),
-  address: z.string().trim().max(200),
-  city: z.string().trim().max(80),
-  region: z.string().trim().max(80),
-  phone: z.string().trim().max(40),
+  // Todos obligatorios (decisión del usuario, 14-12-2026); la edad se mantiene nullable en la base.
+  age: z.string().trim().min(1, "Falta la edad.").transform(Number).pipe(z.number("La edad debe ser un número.").int().min(1, "Revisa la edad.").max(120, "Revisa la edad.")),
+  address: z.string().trim().min(3, "Falta la dirección.").max(200),
+  city: z.string().trim().min(2, "Falta la comuna o ciudad.").max(80),
+  region: z.string().trim().min(1, "Elige tu región.").max(80),
+  phone: z.string().trim().min(8, "Falta el teléfono.").max(40),
+  delivery_notes: z.string().trim().max(200, "Las indicaciones de reparto pueden tener hasta 200 caracteres."),
 });
 
 function parseProfile(form: FormData) {
@@ -103,5 +107,23 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   const profile = parseProfile(form);
   if ("error" in profile) return { error: profile.error };
   const { error } = await supabase.from("profiles").update(profile.data).eq("id", user.id);
-  return error ? { error: error.message } : { message: "¡Datos guardados!" };
+  if (error) return { error: error.message, values: keep(form, PROFILE_KEYS) };
+  // Sin esto la página conserva los datos viejos y el formulario "pierde" lo guardado al reiniciarse.
+  revalidatePath("/cuenta");
+  return { message: "¡Datos guardados!" };
+}
+
+/** Guarda la foto de perfil ya subida por el navegador a avatares/<user_id>/<uuid>.(jpg|webp) y borra la anterior. */
+export async function setAvatar(path: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Sesión vencida." };
+  if (!new RegExp(`^${user.id}/[0-9a-f-]{36}\\.(jpg|webp)$`).test(path)) return { error: "Foto inválida." };
+  if (!(await verifyStoredImage(supabase, "avatares", path))) return { error: "El archivo no es una imagen válida." };
+  const { data: old } = await supabase.from("profiles").select("avatar_path").eq("id", user.id).single();
+  const { error } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", user.id);
+  if (error) return { error: error.message };
+  if (old?.avatar_path && old.avatar_path !== path) await supabase.storage.from("avatares").remove([old.avatar_path]);
+  revalidatePath("/cuenta");
+  return { message: "¡Foto actualizada!" };
 }

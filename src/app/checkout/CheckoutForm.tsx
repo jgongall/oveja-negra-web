@@ -110,7 +110,7 @@ export function CheckoutForm({ profile }: { profile: Profile | null }) {
               <input name="postal_code" inputMode="numeric" maxLength={20} className={inputClass} />
             </Field>
             <Field label="Notas para la entrega" optional className="sm:col-span-2">
-              <textarea name="notes" maxLength={500} rows={2}
+              <textarea name="notes" defaultValue={own(profile?.delivery_notes)} maxLength={500} rows={2}
                 placeholder={gift ? "Ej. Es sorpresa: no llamar antes de las 18:00" : "Ej. Dejar en conserjería"} className={inputClass} />
             </Field>
           </div>
@@ -123,7 +123,7 @@ export function CheckoutForm({ profile }: { profile: Profile | null }) {
       </form>
 
       {/* Resumen */}
-      <aside className="flex h-fit flex-col gap-3 rounded-3xl border-2 border-cafe bg-white p-5 shadow-[0_4px_0_var(--color-cafe)] lg:sticky lg:top-6">
+      <aside className="flex h-fit flex-col gap-3 rounded-3xl border-2 border-cafe bg-white p-5 shadow-[0_4px_0_var(--color-cafe)] lg:sticky lg:top-24">
         <h2 className="text-lg font-extrabold text-cafe">Resumen</h2>
         {lines.map((l) => (
           <div key={l.variantId} className="flex justify-between gap-3 text-sm">

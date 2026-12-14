@@ -7,9 +7,11 @@ import { Icon, type IconName } from "@/components/Icon";
 const items: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin", label: "Pedidos", icon: "envio" },
   { href: "/admin/productos", label: "Productos", icon: "tallas" },
+  { href: "/admin/usuarios", label: "Usuarios", icon: "usuario" },
   { href: "/admin/catalogo", label: "Subir catálogo", icon: "regalo" },
   { href: "/admin/categorias", label: "Categorías", icon: "estrella" },
   { href: "/admin/videos", label: "Videos", icon: "corazon" },
+  { href: "/admin/banners", label: "Banner", icon: "huella" },
 ];
 
 /** Menú del admin: resalta la sección actual (también en subpáginas, p. ej. /admin/productos/123). */

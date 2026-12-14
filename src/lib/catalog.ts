@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Category, ProductWithDetails } from "@/lib/types";
+import type { Category, ProductWithDetails, Banner } from "@/lib/types";
 
 export const PRODUCT_SELECT = "*, product_variants(*), product_images(*), categories(slug, name)";
 
@@ -34,3 +34,11 @@ export async function getProduct(slug: string) {
 /** Primera foto por posición. */
 export const coverOf = (p: ProductWithDetails) =>
   [...p.product_images].sort((a, b) => a.position - b.position)[0] ?? null;
+
+/** Diapositivas activas del carrusel de la portada (vacío si la tabla aún no existe o falla). */
+export async function getBanners() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("banners").select("badge, title, text, image, alt, href, cta, bg")
+    .eq("active", true).order("position").order("id");
+  return (data ?? []) as Pick<Banner, "badge" | "title" | "text" | "image" | "alt" | "href" | "cta" | "bg">[];
+}

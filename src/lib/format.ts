@@ -11,6 +11,11 @@ export const dateTime = (iso: string) =>
 
 /** URL pública de una foto del bucket "productos". */
 export const imageUrl = (path: string) => `${env.supabaseUrl}/storage/v1/object/public/productos/${path}`;
+/** Imagen de un banner: ruta del sitio ("/marca/…") o ruta dentro del bucket "banners". */
+export const bannerImageUrl = (image: string) =>
+  image.startsWith("/") ? image : `${env.supabaseUrl}/storage/v1/object/public/banners/${image}`;
+/** URL pública de una foto de perfil (bucket "avatares"). */
+export const avatarUrl = (path: string) => `${env.supabaseUrl}/storage/v1/object/public/avatares/${path}`;
 /** URL pública de un video del bucket "videos". */
 export const videoUrl = (path: string) => `${env.supabaseUrl}/storage/v1/object/public/videos/${path}`;
 
