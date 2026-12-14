@@ -57,7 +57,7 @@ Resumen para retomar el trabajo en una sesión nueva. Complementa `CLAUDE.md` (a
   aplicada (14-12-2026). Se lee aparte (no está en `getSession`).
 - Eliminar cuentas en `/admin/usuarios`: hay que escribir el correo de la cuenta; `admin_delete_user` lo verifica,
   impide borrar la propia cuenta o a otro admin, borra el perfil (cascada) y conserva los pedidos (user_id en null).
-  Migración `20261214040000_eliminar_usuario.sql` **pendiente**.
+  Migración `20261214040000_eliminar_usuario.sql` aplicada (14-12-2026).
 - Foto de perfil: `profiles.avatar_path`, bucket `avatares` (`<user_id>/<uuid>.webp`, el navegador recorta a 400×400).
   Migración `20261214020000_avatar.sql` aplicada (14-12-2026). "Cerrar sesión" está en el menú superior, ya no en `/cuenta`.
 - Banner: `/admin/banners` edita las diapositivas del carrusel de la portada (tabla `banners`, imágenes subidas desde
