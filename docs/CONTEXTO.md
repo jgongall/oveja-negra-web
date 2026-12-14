@@ -50,6 +50,9 @@ Resumen para retomar el trabajo en una sesión nueva. Complementa `CLAUDE.md` (a
   de Instagram (embebido) o un archivo subido al bucket `videos` (directo desde el navegador, hasta 50 MB).
   Migración `20261213000000_videos.sql` aplicada desde el SQL Editor (13-12-2026). Instagram no permite extraer los
   reels automáticamente: se cargan uno a uno pegando el enlace.
+- Publicado en Vercel con dominio `https://www.ovejanegradogstyle.cl` (DNS en Vercel; la raíz redirige a `www`, 14-12-2026).
+  Cabeceras de seguridad en `next.config.ts`; la CSP está en modo *Report-Only*: pasarla a `Content-Security-Policy`
+  cuando la consola del navegador no muestre violaciones.
 - Verificado: `tsc`, `eslint` y `npm run build` pasan (build hecho con claves de relleno).
 
 ## Qué falta / no verificado
