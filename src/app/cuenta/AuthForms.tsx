@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useActionState, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { requestPasswordReset, signIn, signUp, type FormState } from "./actions";
-import { Field, inputClass, PasswordInput, ProfileFields } from "./ProfileFields";
+import { Field, inputClass, NewPasswordFields, PasswordInput, ProfileFields } from "./ProfileFields";
 
 type Mode = "in" | "up" | "reset";
 
@@ -86,10 +86,11 @@ function AuthForm({ mode, next, onForgot, onSwitch }: {
         <input name="email" type="email" inputMode="email" required autoComplete="email" autoFocus
           defaultValue={state.values?.email} placeholder="tucorreo@ejemplo.cl" className={inputClass} />
       </Field>
-      <Field label="Contraseña" hint={mode === "up" ? "Mínimo 8 caracteres." : undefined}>
-        <PasswordInput name="password" required minLength={mode === "up" ? 8 : undefined}
-          autoComplete={mode === "in" ? "current-password" : "new-password"} />
-      </Field>
+      {mode === "up" ? <NewPasswordFields /> : (
+        <Field label="Contraseña">
+          <PasswordInput name="password" required autoComplete="current-password" />
+        </Field>
+      )}
       {mode === "in" && (
         <button type="button" onClick={onForgot} className="-mt-2 self-end text-sm font-bold text-cafe underline-offset-4 hover:underline">
           ¿Olvidaste tu contraseña?

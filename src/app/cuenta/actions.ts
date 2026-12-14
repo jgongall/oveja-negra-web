@@ -55,6 +55,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const values = keep(form, ["email", ...PROFILE_KEYS]);
   const password = String(form.get("password"));
   if (password.length < 8) return { values, error: "La contraseña debe tener al menos 8 caracteres." };
+  if (password !== String(form.get("password_confirm"))) return { values, error: "Las contraseñas no coinciden." };
   const profile = parseProfile(form);
   if ("error" in profile) return { values, error: profile.error };
   const supabase = await createClient();
@@ -92,6 +93,7 @@ export async function requestPasswordReset(_: FormState, form: FormData): Promis
 export async function updatePassword(_: FormState, form: FormData): Promise<FormState> {
   const password = String(form.get("password"));
   if (password.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+  if (password !== String(form.get("password_confirm"))) return { error: "Las contraseñas no coinciden." };
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {

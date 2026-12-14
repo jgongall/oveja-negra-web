@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { COMUNAS, REGIONES } from "@/lib/comunas";
 import type { Profile } from "@/lib/types";
 
@@ -35,7 +35,7 @@ export function Field({ label, hint, optional, required, error, children, classN
 }
 
 /** Contraseña con botón para mostrarla. */
-export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
+export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement> & { ref?: React.Ref<HTMLInputElement> }) {
   const [show, setShow] = useState(false);
   return (
     <span className="relative block">
@@ -48,6 +48,35 @@ export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>
   );
 }
 
+
+/**
+ * Contraseña nueva + repetirla. Si no coinciden, la confirmación queda inválida (setCustomValidity): el navegador no
+ * deja enviar y se marca en rojo. El servidor vuelve a comparar ambas.
+ */
+export function NewPasswordFields({ label = "Contraseña", autoFocus }: { label?: string; autoFocus?: boolean }) {
+  const [pw, setPw] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const confirmRef = useRef<HTMLInputElement>(null);
+  const mismatch = confirm.length > 0 && pw !== confirm;
+  useEffect(() => { confirmRef.current?.setCustomValidity(mismatch ? "Las contraseñas no coinciden." : ""); }, [mismatch]);
+
+  return (
+    <>
+      <Field label={label} required hint="Mínimo 8 caracteres." error="Debe tener al menos 8 caracteres.">
+        <PasswordInput name="password" required minLength={8} autoComplete="new-password" autoFocus={autoFocus}
+          value={pw} onChange={(e) => setPw(e.target.value)} />
+      </Field>
+      <label className="group flex flex-col gap-1.5">
+        <span className="text-sm font-bold text-cafe">Repite la contraseña<span aria-hidden className="ml-0.5 text-red-600">*</span></span>
+        <PasswordInput ref={confirmRef} name="password_confirm" required autoComplete="new-password"
+          value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-describedby="clave-coincide" />
+        <span id="clave-coincide" aria-live="polite" className={`text-xs font-bold ${mismatch ? "text-red-700" : "text-oliva-oscuro"}`}>
+          {mismatch ? "⚠ Las contraseñas no coinciden." : confirm && pw.length >= 8 ? "✓ Las contraseñas coinciden." : ""}
+        </span>
+      </label>
+    </>
+  );
+}
 
 /** Edad con botones − / +: parte en 18 (no hay ventas a menores) y se puede escribir directo. */
 function AgeInput({ initial }: { initial: string }) {
