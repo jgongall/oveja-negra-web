@@ -1,4 +1,4 @@
-/** Tabla de medidas de OvejaNegraDogyStyle (cm), según la guía de la marca (public/marca/tallas). */
+/** Tabla de medidas de OvejaNegraDogStyle (cm), según la guía de la marca (public/marca/tallas). */
 export const MEDIDAS = [
   { talla: "XS", cuello: 26, pecho: 38, espalda: 34 },
   { talla: "S", cuello: 30, pecho: 44, espalda: 39 },

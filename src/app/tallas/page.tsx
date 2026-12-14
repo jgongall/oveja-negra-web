@@ -8,7 +8,7 @@ import { Calculadora } from "./Calculadora";
 
 export const metadata: Metadata = {
   title: "Tallas",
-  description: "Cómo medir a tu perro paso a paso, tabla de medidas y calculadora de talla de OvejaNegraDogyStyle.",
+  description: "Cómo medir a tu perro paso a paso, tabla de medidas y calculadora de talla de OvejaNegraDogStyle.",
 };
 
 const PASOS = [
@@ -110,7 +110,7 @@ export default function TallasPage() {
               {" "}<a href={whatsappUrl("¡Hola! Quiero un polerón con manga larga a medida 🐾")} target="_blank" rel="noopener noreferrer" className="font-bold underline">escríbenos</a>.
             </p>
           </div>
-          <Image src="/marca/tallas/tabla-medidas.webp" alt="Tabla de medidas de OvejaNegraDogyStyle: contorno de cuello, contorno de pecho y largo de espalda por talla"
+          <Image src="/marca/tallas/tabla-medidas.webp" alt="Tabla de medidas de OvejaNegraDogStyle: contorno de cuello, contorno de pecho y largo de espalda por talla"
             width={516} height={733} className="aparece w-full rounded-3xl border-2 border-cafe shadow-[0_5px_0_var(--color-cafe)]" />
         </div>
       </section>

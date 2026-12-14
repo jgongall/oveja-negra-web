@@ -4,7 +4,7 @@ Resumen para retomar el trabajo en una sesión nueva. Complementa `CLAUDE.md` (a
 
 ## Origen y decisiones del usuario
 
-- Tienda online de **ropa para mascotas** llamada **OvejaNegraDogyStyle**, montada sobre Supabase
+- Tienda online de **ropa para mascotas** llamada **OvejaNegraDogStyle**, montada sobre Supabase
   (proyecto `nxsojfkeonfjmmpklgnr`, panel: https://supabase.com/dashboard/project/nxsojfkeonfjmmpklgnr).
 - Creada desde el workspace de Hotopia (`F:\hotopia`, otro proyecto sin relación de código). Usuario: Jorge Gallerstein.
 - Decisiones tomadas por el usuario:

@@ -8,7 +8,7 @@ import type { Video } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Videos",
-  description: "Nuestros perritos luciendo la ropa de OvejaNegraDogyStyle, hecha a mano en Chile.",
+  description: "Nuestros perritos luciendo la ropa de OvejaNegraDogStyle, hecha a mano en Chile.",
 };
 
 async function VideoGrid() {

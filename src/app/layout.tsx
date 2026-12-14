@@ -7,11 +7,11 @@ import { Header } from "@/components/Header";
 import "./globals.css";
 
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
-// Letra manuscrita del logo, para "OvejaNegraDogyStyle" y frases cortas.
+// Letra manuscrita del logo, para "OvejaNegraDogStyle" y frases cortas.
 const script = Dancing_Script({ subsets: ["latin"], variable: "--font-dancing" });
 
 export const metadata: Metadata = {
-  title: { default: "OvejaNegraDogyStyle", template: "%s · OvejaNegraDogyStyle" },
+  title: { default: "OvejaNegraDogStyle", template: "%s · OvejaNegraDogStyle" },
   description: "Ropa para perritos y gatitos: impermeables, camisas, polars y disfraces.",
 };
 

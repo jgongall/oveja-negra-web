@@ -3,7 +3,7 @@ import type { Video } from "@/lib/types";
 
 /** Video subido (vertical 9:16) o reel de Instagram embebido y recortado al video (4:5). */
 export function VideoPlayer({ video, eager }: { video: Pick<Video, "title" | "instagram_code" | "video_path">; eager?: boolean }) {
-  const title = video.title || "Video de OvejaNegraDogyStyle";
+  const title = video.title || "Video de OvejaNegraDogStyle";
   if (video.video_path) {
     return (
       <div className="relative aspect-[9/16] w-full overflow-hidden bg-cafe-oscuro">

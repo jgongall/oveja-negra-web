@@ -1,4 +1,4 @@
-# OvejaNegraDogyStyle
+# OvejaNegraDogStyle
 
 Tienda online de ropa para mascotas: Next.js 16 + Supabase (base de datos, autenticación y fotos) + Mercado Pago.
 

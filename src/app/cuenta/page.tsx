@@ -56,7 +56,7 @@ async function Account({ searchParams }: { searchParams: Promise<Params> }) {
   return (
     <div className="flex flex-col gap-8">
       {params.clave === "ok" && <p role="status" className="adm-ok">✓ Tu contraseña fue actualizada.</p>}
-      {params.confirmado && <p role="status" className="adm-ok">✓ ¡Correo confirmado! Bienvenido a OvejaNegraDogyStyle.</p>}
+      {params.confirmado && <p role="status" className="adm-ok">✓ ¡Correo confirmado! Bienvenido a OvejaNegraDogStyle.</p>}
 
       {/* Saludo */}
       {/* El color del saludo y del rango depende del rango: blanco, plateado o dorado. */}
