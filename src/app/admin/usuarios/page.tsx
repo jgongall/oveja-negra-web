@@ -5,6 +5,7 @@ import { dateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { CustomerTier } from "@/lib/types";
 import { CustomerEdit } from "./CustomerRow";
+import { DeleteCustomer } from "./DeleteCustomer";
 
 export const metadata: Metadata = { title: "Usuarios" };
 
@@ -32,9 +33,9 @@ async function Users({ searchParams }: { searchParams: Promise<{ q?: string }> }
       </form>
       <p className="text-sm text-cafe/70">{users.length} de {all.length} usuarios</p>
       <div className="adm-table-wrap">
-        <table className="adm-table min-w-[880px]">
+        <table className="adm-table min-w-[960px]">
           <thead>
-            <tr><th>Usuario</th><th>Contacto</th><th>Ubicación</th><th className="text-center">Pedidos</th><th>Rango y puntos</th></tr>
+            <tr><th>Usuario</th><th>Contacto</th><th>Ubicación</th><th className="text-center">Pedidos</th><th>Rango y puntos</th><th><span className="sr-only">Acciones</span></th></tr>
           </thead>
           <tbody>
             {users.map((u) => (
@@ -48,6 +49,8 @@ async function Users({ searchParams }: { searchParams: Promise<{ q?: string }> }
                 <td>{[u.city, u.region].filter(Boolean).join(", ") || "—"}</td>
                 <td className="text-center font-bold">{u.orders}</td>
                 <td><CustomerEdit userId={u.id} tier={u.customer_tier} points={u.points} /></td>
+                {/* Los administradores no se pueden eliminar desde aquí (también lo impide admin_delete_user). */}
+                <td>{u.role !== "admin" && <DeleteCustomer userId={u.id} email={u.email} name={u.full_name} />}</td>
               </tr>
             ))}
           </tbody>

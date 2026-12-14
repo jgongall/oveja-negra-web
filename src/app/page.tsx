@@ -67,8 +67,10 @@ async function Favorites({ searchParams }: { searchParams: Promise<{ mascota?: s
 }
 
 async function Banners() {
-  const slides = await getBanners();
-  return <HeroCarousel slides={slides.length ? slides : undefined} />;
+  const [all, session] = await Promise.all([getBanners(), getSession()]);
+  // Con sesión iniciada no tiene sentido invitar a crear cuenta: se oculta el botón y las diapositivas que llevan al registro.
+  const slides = session ? all.filter((s) => !s.href.startsWith("/cuenta?modo=registro")) : all;
+  return <HeroCarousel slides={slides.length ? slides : undefined} signup={!session} />;
 }
 
 /** Ventana de bienvenida para crear cuenta; sólo para visitantes sin sesión. */

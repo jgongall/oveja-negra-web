@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Field, inputClass, REGIONES } from "@/app/cuenta/ProfileFields";
+import { Field, inputClass, RegionComuna } from "@/app/cuenta/ProfileFields";
 import { Icon } from "@/components/Icon";
 import { cart, cartTotal, useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
@@ -85,26 +85,19 @@ export function CheckoutForm({ profile }: { profile: Profile | null }) {
         <fieldset key={gift ? "regalo" : "propio"} className="flex flex-col gap-4">
           <legend className="mb-4 text-xl font-extrabold text-cafe">{gift ? "¿A quién se lo enviamos?" : "Datos de envío"}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={gift ? "Nombre de quien recibe" : "Nombre completo"}>
+            <p className="text-xs text-cafe/70 sm:col-span-2">Los campos con <span className="font-bold text-red-600">*</span> son obligatorios.</p>
+            <Field label={gift ? "Nombre de quien recibe" : "Nombre completo"} required error="Escribe el nombre de quien recibe.">
               <input name="full_name" defaultValue={own(profile?.full_name)} required maxLength={120} autoComplete={gift ? "off" : "name"} className={inputClass} />
             </Field>
-            <Field label={gift ? "Teléfono de quien recibe" : "Teléfono"} hint="Para coordinar la entrega.">
-              <input name="phone" type="tel" inputMode="tel" defaultValue={own(profile?.phone)} required minLength={6} maxLength={40}
+            <Field label={gift ? "Teléfono de quien recibe" : "Teléfono"} required hint="Para coordinar la entrega." error="Escribe un teléfono de al menos 8 dígitos.">
+              <input name="phone" type="tel" inputMode="tel" defaultValue={own(profile?.phone)} required minLength={8} maxLength={40}
                 autoComplete={gift ? "off" : "tel"} placeholder="+56 9 1234 5678" className={inputClass} />
             </Field>
-            <Field label="Dirección" className="sm:col-span-2">
+            {/* Para uno mismo parte con la región y comuna del perfil; si es regalo, vacías para elegir las de quien recibe. */}
+            <RegionComuna region={own(profile?.region)} city={own(profile?.city)} />
+            <Field label="Dirección" required error="Escribe la dirección (calle y número)." className="sm:col-span-2">
               <input name="street" defaultValue={own(profile?.address)} required minLength={3} maxLength={200}
                 autoComplete={gift ? "off" : "street-address"} placeholder="Calle, número y depto." className={inputClass} />
-            </Field>
-            <Field label="Comuna o ciudad">
-              <input name="city" defaultValue={own(profile?.city)} required minLength={2} maxLength={80} className={inputClass} />
-            </Field>
-            <Field label="Región">
-              <select name="region" defaultValue={own(profile?.region)} className={inputClass}>
-                <option value="">Elige la región</option>
-                {!gift && profile?.region && !REGIONES.includes(profile.region) && <option>{profile.region}</option>}
-                {REGIONES.map((r) => <option key={r}>{r}</option>)}
-              </select>
             </Field>
             <Field label="Código postal" optional>
               <input name="postal_code" inputMode="numeric" maxLength={20} className={inputClass} />

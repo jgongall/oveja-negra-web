@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { comunaValida, REGIONES } from "@/lib/comunas";
 import { variantPrice } from "@/lib/format";
 import { createCheckout } from "@/lib/mercadopago";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
@@ -10,14 +11,14 @@ const Input = z.object({
   lines: z.array(z.object({ variantId: z.number().int().positive(), quantity: z.number().int().min(1).max(99) }))
     .min(1).max(50),
   full_name: z.string().trim().min(1).max(120),
-  phone: z.string().trim().min(6).max(40),
+  phone: z.string().trim().min(8).max(40),
   street: z.string().trim().min(3).max(200),
-  city: z.string().trim().min(2).max(80),
-  region: z.string().trim().max(80),
+  city: z.string().trim().min(1).max(80),
+  region: z.string().trim().refine((r) => REGIONES.includes(r)),
   postal_code: z.string().trim().max(20),
   notes: z.string().trim().max(500),
   gift: z.object({ from: z.string().trim().max(80), message: z.string().trim().max(300) }).nullable(),
-});
+}).refine((d) => comunaValida(d.region, d.city));
 
 export type CheckoutResult = { error: string } | { orderId: string; payUrl: string | null };
 
@@ -27,7 +28,7 @@ export type CheckoutResult = { error: string } | { orderId: string; payUrl: stri
  */
 export async function placeOrder(raw: unknown): Promise<CheckoutResult> {
   const parsed = Input.safeParse(raw);
-  if (!parsed.success) return { error: "Revisa los datos de envío." };
+  if (!parsed.success) return { error: "Revisa los datos de envío: la región, la comuna y la dirección son obligatorias." };
   const data = parsed.data;
 
   const supabase = await createClient();

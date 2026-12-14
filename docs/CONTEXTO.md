@@ -22,7 +22,7 @@ Resumen para retomar el trabajo en una sesión nueva. Complementa `CLAUDE.md` (a
     Metas (`lib/puntos.ts` y `tier_for_points` en SQL, cambiar ambos): Habitual 5 y Súper 10 puntos. El rango **sube
     solo** al llegar a la meta (nunca baja solo); en `/admin/usuarios` el rango elegido a mano gana si se cambia.
   - Colores por rango en `/cuenta` (saludo y tarjeta de rango): básico blanco, habitual plateado, súper dorado
-    (clases `.rango-*` en `globals.css`). Todos los datos del perfil son obligatorios (decisión del usuario, 14-12-2026); el checkout precarga la dirección del perfil.
+    (clases `.rango-*` en `globals.css`). Todos los datos del perfil son obligatorios salvo las indicaciones de reparto (decisión del usuario, 14-12-2026): marcados con *, error al salir del campo (`:user-invalid`), edad con − / + desde 18 (mínimo 18), región → comuna con las 346 comunas de `lib/comunas.ts` (validadas en el servidor); el checkout precarga la dirección del perfil.
   - Moneda **CLP** fija (`CURRENCY` en `lib/format.ts`); precios enteros, sin decimales (lo exige Mercado Pago).
   - Comprar exige cuenta (sin compra como invitado).
   - El stock se descuenta al confirmarse el pago, no al crear el pedido (no hay reserva de stock).
@@ -41,7 +41,7 @@ Resumen para retomar el trabajo en una sesión nueva. Complementa `CLAUDE.md` (a
 - `/cuenta` rediseñada: pestañas Ingresar/Crear cuenta, etiquetas visibles, regiones de Chile, conserva lo escrito
   tras un error, recuperación de contraseña (`requestPasswordReset` → `/auth/confirm?next=/cuenta/clave`). Requiere
   que *Authentication → URL Configuration → Redirect URLs* de Supabase acepte `<sitio>/auth/confirm**`.
-- Regalo en el checkout: casilla "¿Es para regalo?"; los datos de envío pasan a ser los de quien recibe y se guarda
+- Checkout con región → comuna (`RegionComuna`, validado en `placeOrder`). Regalo en el checkout: casilla "¿Es para regalo?"; los datos de envío pasan a ser los de quien recibe y se guarda
   `shipping_address.gift = { from, message }` (jsonb, sin migración). Se ve en `/pedido/[id]` y con etiqueta 🎁 en el admin.
 - `/tallas`: tutorial de medición con las imágenes del usuario (`public/marca/tallas`), calculadora (`lib/tallas.ts`,
   el pecho define la talla), tabla, tips y datos curiosos. GOLDEN reemplaza a XXXL; se guarda "GOLDEN" y se muestra "GOLDEN (XXXL)" con `sizeLabel()` (decisión del usuario):
@@ -55,6 +55,9 @@ Resumen para retomar el trabajo en una sesión nueva. Complementa `CLAUDE.md` (a
 - Indicaciones de reparto (opcional): `profiles.delivery_notes`, bajo la dirección en el perfil y el registro;
   precarga "Notas para la entrega" del checkout (no si es regalo). Migración `20261214030000_indicaciones_reparto.sql`
   aplicada (14-12-2026). Se lee aparte (no está en `getSession`).
+- Eliminar cuentas en `/admin/usuarios`: hay que escribir el correo de la cuenta; `admin_delete_user` lo verifica,
+  impide borrar la propia cuenta o a otro admin, borra el perfil (cascada) y conserva los pedidos (user_id en null).
+  Migración `20261214040000_eliminar_usuario.sql` **pendiente**.
 - Foto de perfil: `profiles.avatar_path`, bucket `avatares` (`<user_id>/<uuid>.webp`, el navegador recorta a 400×400).
   Migración `20261214020000_avatar.sql` aplicada (14-12-2026). "Cerrar sesión" está en el menú superior, ya no en `/cuenta`.
 - Banner: `/admin/banners` edita las diapositivas del carrusel de la portada (tabla `banners`, imágenes subidas desde

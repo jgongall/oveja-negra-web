@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { comunaValida, REGIONES } from "@/lib/comunas";
 import { env } from "@/lib/env";
 import { verifyStoredImage } from "@/lib/stored-image";
 import { createClient } from "@/lib/supabase/server";
@@ -23,13 +24,13 @@ const safeNext = (v: FormDataEntryValue | null) => {
 const profileSchema = z.object({
   full_name: z.string().trim().min(1, "Falta el nombre completo.").max(120),
   // Todos obligatorios (decisión del usuario, 14-12-2026); la edad se mantiene nullable en la base.
-  age: z.string().trim().min(1, "Falta la edad.").transform(Number).pipe(z.number("La edad debe ser un número.").int().min(1, "Revisa la edad.").max(120, "Revisa la edad.")),
+  age: z.string().trim().min(1, "Falta la edad.").transform(Number).pipe(z.number("La edad debe ser un número.").int().min(18, "Debes tener al menos 18 años.").max(120, "Revisa la edad.")),
   address: z.string().trim().min(3, "Falta la dirección.").max(200),
-  city: z.string().trim().min(2, "Falta la comuna o ciudad.").max(80),
-  region: z.string().trim().min(1, "Elige tu región.").max(80),
+  city: z.string().trim().min(1, "Elige tu comuna.").max(80),
+  region: z.string().trim().refine((r) => REGIONES.includes(r), "Elige tu región."),
   phone: z.string().trim().min(8, "Falta el teléfono.").max(40),
   delivery_notes: z.string().trim().max(200, "Las indicaciones de reparto pueden tener hasta 200 caracteres."),
-});
+}).refine((p) => comunaValida(p.region, p.city), { message: "Elige una comuna de la región seleccionada." });
 
 function parseProfile(form: FormData) {
   const result = profileSchema.safeParse(

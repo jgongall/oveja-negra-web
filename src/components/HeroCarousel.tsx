@@ -23,8 +23,9 @@ const arrow = "flex h-8 w-8 items-center justify-center rounded-full border-2 bo
 /**
  * Una diapositiva. La usan el carrusel y la vista previa del admin, así que se ven idénticas.
  * `src` permite mostrar una imagen local aún sin subir (vista previa); `preview` no navega al hacer clic.
+ * `signup`: muestra "Crear cuenta" (la portada lo oculta con sesión iniciada; la vista previa del admin siempre lo muestra).
  */
-export function SlideCard({ slide: s, src, preview }: { slide: Slide; src?: string; preview?: boolean }) {
+export function SlideCard({ slide: s, src, preview, signup = true }: { slide: Slide; src?: string; preview?: boolean; signup?: boolean }) {
   const url = src ?? (s.image ? bannerImageUrl(s.image) : "");
   // Las ilustraciones de la marca (/marca/…) tienen fondo transparente; las fotos subidas van en un marco.
   const photo = !s.image.startsWith("/") || !!src;
@@ -40,9 +41,11 @@ export function SlideCard({ slide: s, src, preview }: { slide: Slide; src?: stri
           <Btn href={s.href} className="rounded-full border-2 border-cafe bg-oliva-oscuro px-6 py-2.5 font-bold text-white shadow-[0_3px_0_var(--color-cafe)] transition hover:-translate-y-0.5 hover:bg-oliva">
             {s.cta || "Botón"} →
           </Btn>
-          <Btn href="/cuenta?modo=registro" className="rounded-full border-2 border-cafe bg-white px-6 py-2.5 font-bold text-cafe transition hover:-translate-y-0.5 hover:bg-rosa">
-            Crear cuenta
-          </Btn>
+          {signup && (
+            <Btn href="/cuenta?modo=registro" className="rounded-full border-2 border-cafe bg-white px-6 py-2.5 font-bold text-cafe transition hover:-translate-y-0.5 hover:bg-rosa">
+              Crear cuenta
+            </Btn>
+          )}
         </div>
       </div>
       {!url ? (
@@ -61,7 +64,7 @@ export function SlideCard({ slide: s, src, preview }: { slide: Slide; src?: stri
 }
 
 /** Carrusel de la portada: flechas, puntos y avance automático cada 6 s. */
-export function HeroCarousel({ slides = DEFAULT_SLIDES }: { slides?: Slide[] }) {
+export function HeroCarousel({ slides = DEFAULT_SLIDES, signup = true }: { slides?: Slide[]; signup?: boolean }) {
   const [i, setI] = useState(0);
   const go = (d: number) => setI((n) => (n + d + slides.length) % slides.length);
   useEffect(() => {
@@ -73,7 +76,7 @@ export function HeroCarousel({ slides = DEFAULT_SLIDES }: { slides?: Slide[] }) 
   return (
     <section className="patron-huellas-oliva border-b-4 border-cafe px-4 py-8">
       {/* key: cada cambio de diapositiva vuelve a animar la entrada. */}
-      <div key={i % slides.length} className="diapositiva"><SlideCard slide={s} /></div>
+      <div key={i % slides.length} className="diapositiva"><SlideCard slide={s} signup={signup} /></div>
       {slides.length > 1 && <div className="mt-5 flex items-center justify-center gap-3">
         <button onClick={() => go(-1)} aria-label="Anterior" className={arrow}>‹</button>
         {slides.map((_, n) => (

@@ -220,6 +220,22 @@ export async function saveCustomer(_: AdminState, form: FormData): Promise<Admin
   return { message: "Guardado" };
 }
 
+/**
+ * Elimina una cuenta. `email` es la confirmación que escribió el admin: admin_delete_user la compara con el correo
+ * real y además impide borrar la propia cuenta o la de otro admin. Los pedidos se conservan sin cuenta asociada.
+ */
+export async function deleteCustomer(userId: string, email: string): Promise<AdminState> {
+  await requireAdmin();
+  if (!z.uuid().safeParse(userId).success) return { error: "Cuenta inválida." };
+  const supabase = await createClient();
+  const { data: profile } = await supabase.from("profiles").select("avatar_path").eq("id", userId).maybeSingle();
+  const { error } = await supabase.rpc("admin_delete_user", { p_user_id: userId, p_email: email });
+  if (error) return { error: error.message };
+  if (profile?.avatar_path) await supabase.storage.from("avatares").remove([profile.avatar_path]);
+  revalidatePath("/admin/usuarios");
+  return { message: "Cuenta eliminada." };
+}
+
 // ------------------------------------------------------------------ banners (carrusel de la portada)
 
 // La imagen la sube el navegador a Storage (como los videos); aquí sólo se acepta la ruta con la forma de BannerForm.
