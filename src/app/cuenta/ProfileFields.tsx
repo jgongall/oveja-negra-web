@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { COMUNAS, REGIONES } from "@/lib/comunas";
+import { formatPhone, PHONE_PREFIX, phoneDigits } from "@/lib/telefono";
 import type { Profile } from "@/lib/types";
 
 export const MIN_AGE = 18;
-const MAX_AGE = 120;
+const MAX_AGE = 100; // tope del deslizador (el servidor acepta hasta 120)
 
 // user-invalid: el borde rojo aparece recién cuando el usuario interactuó con el campo (no al abrir el formulario).
 export const inputClass = "w-full rounded-xl border-2 border-cafe/30 bg-white px-3.5 py-2.5 text-cafe-oscuro transition " +
@@ -78,18 +80,42 @@ export function NewPasswordFields({ label = "Contraseña", autoFocus }: { label?
   );
 }
 
-/** Edad con botones − / +: parte en 18 (no hay ventas a menores) y se puede escribir directo. */
-function AgeInput({ initial }: { initial: string }) {
-  const [age, setAge] = useState(Number(initial) >= MIN_AGE ? Number(initial) : MIN_AGE);
-  const step = (d: number) => setAge((a) => Math.min(MAX_AGE, Math.max(MIN_AGE, (a || MIN_AGE) + d)));
-  const btn = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-cafe bg-rosa text-xl font-extrabold " +
-    "text-cafe transition hover:bg-rosa-claro active:scale-90 disabled:opacity-40";
+/**
+ * Teléfono: código de país fijo 🇨🇱 +56 (los envíos son sólo en Chile) y el número de 9 dígitos, formateado mientras
+ * se escribe. Envía "phone" completo ("+56 9 1234 5678") en un campo oculto; el visible valida con pattern.
+ */
+export function PhoneInput({ initial, autoComplete = "tel-national" }: { initial: string; autoComplete?: string }) {
+  const [digits, setDigits] = useState(phoneDigits(initial));
   return (
-    <div className="flex items-center gap-2">
-      <button type="button" onClick={() => step(-1)} disabled={age <= MIN_AGE} aria-label="Restar un año" className={btn}>−</button>
-      <input name="age" type="number" inputMode="numeric" min={MIN_AGE} max={MAX_AGE} required value={age || ""}
-        onChange={(e) => setAge(Number(e.target.value))} className={`${inputClass} text-center text-lg font-extrabold`} />
-      <button type="button" onClick={() => step(1)} disabled={age >= MAX_AGE} aria-label="Sumar un año" className={btn}>+</button>
+    <div className="flex">
+      <span title="Código de país: Chile (fijo)" aria-label="Código de país Chile, más 56"
+        className="flex shrink-0 items-center gap-1.5 rounded-l-xl border-2 border-r-0 border-cafe/30 bg-crema px-3 font-bold text-cafe select-none">
+        <Icon name="chile" size={18} /> {PHONE_PREFIX}
+      </span>
+      <input type="tel" inputMode="numeric" autoComplete={autoComplete} required value={formatPhone(digits)}
+        onChange={(e) => setDigits(phoneDigits(e.target.value))} pattern="[0-9] [0-9]{4} [0-9]{4}"
+        placeholder="9 1234 5678" aria-label="Número de teléfono (9 dígitos)"
+        className={`${inputClass} rounded-l-none tracking-wide`} />
+      <input type="hidden" name="phone" value={digits.length === 9 ? `${PHONE_PREFIX} ${formatPhone(digits)}` : ""} />
+    </div>
+  );
+}
+
+/** Edad con un deslizador (18–100) y el número grande; las flechas del teclado mueven de a un año. */
+function AgeInput({ initial }: { initial: string }) {
+  const [age, setAge] = useState(Math.min(MAX_AGE, Math.max(MIN_AGE, Number(initial) || MIN_AGE)));
+  const pct = ((age - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100;
+  return (
+    // Misma altura que los demás campos (h-12) para que la fila Teléfono / Edad quede pareja.
+    <div className="flex h-12 items-center gap-3 rounded-xl border-2 border-cafe/30 bg-white pr-4 pl-3 transition focus-within:border-cafe focus-within:ring-4 focus-within:ring-rosa/60">
+      <p aria-hidden className="flex w-16 shrink-0 items-baseline gap-1">
+        <span className="font-script text-3xl leading-none font-bold text-cafe tabular-nums">{age}</span>
+        <span className="text-xs font-bold text-cafe/60">años</span>
+      </p>
+      {/* --pct pinta la parte recorrida de la barra (ver .rango-edad en globals.css). */}
+      <input name="age" type="range" min={MIN_AGE} max={MAX_AGE} step={1} value={age} required
+        onChange={(e) => setAge(Number(e.target.value))} aria-valuetext={`${age} años`}
+        style={{ "--pct": `${pct}%` } as React.CSSProperties} className="rango-edad min-w-0 flex-1" />
     </div>
   );
 }
@@ -101,14 +127,14 @@ export function RegionComuna({ region: r0, city: c0 }: { region: string; city: s
   return (
     <>
       <Field label="Región" required error="Elige tu región.">
-        <select name="region" value={region} required autoComplete="address-level1" className={inputClass}
+        <select name="region" value={region} required autoComplete="address-level1" className={`${inputClass} select-marca`}
           onChange={(e) => { setRegion(e.target.value); setCity(""); }}>
           <option value="" disabled>Selecciona tu región</option>
           {REGIONES.map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
       </Field>
       <Field label="Comuna" required error="Elige tu comuna." hint={region ? undefined : "Primero elige la región."}>
-        <select name="city" value={city} required disabled={!region} autoComplete="address-level2" className={inputClass}
+        <select name="city" value={city} required disabled={!region} autoComplete="address-level2" className={`${inputClass} select-marca`}
           onChange={(e) => setCity(e.target.value)}>
           <option value="" disabled>{region ? "Selecciona tu comuna" : "—"}</option>
           {(COMUNAS[region] ?? []).map((x) => <option key={x} value={x}>{x}</option>)}
@@ -132,9 +158,8 @@ export function ProfileFields({ profile, values }: { profile?: Profile | null; v
         <input name="full_name" defaultValue={v("full_name")} required maxLength={120} autoComplete="name"
           placeholder="Ej. Camila Rojas" className={inputClass} />
       </Field>
-      <Field label="Teléfono" required hint="Para coordinar el envío por WhatsApp." error="Escribe un teléfono de al menos 8 dígitos.">
-        <input name="phone" type="tel" inputMode="tel" defaultValue={v("phone")} required minLength={8} maxLength={40}
-          autoComplete="tel" placeholder="+56 9 1234 5678" className={inputClass} />
+      <Field label="Teléfono" required hint="Para coordinar el envío por WhatsApp." error="Escribe los 9 dígitos, por ejemplo 9 1234 5678.">
+        <PhoneInput initial={v("phone")} />
       </Field>
       <Field label="Edad" required error={`Debe estar entre ${MIN_AGE} y ${MAX_AGE} años.`}>
         <AgeInput initial={v("age")} />

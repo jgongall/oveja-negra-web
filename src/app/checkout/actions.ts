@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { comunaValida, REGIONES } from "@/lib/comunas";
+import { normalizePhone } from "@/lib/telefono";
 import { variantPrice } from "@/lib/format";
 import { createCheckout } from "@/lib/mercadopago";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ const Input = z.object({
   lines: z.array(z.object({ variantId: z.number().int().positive(), quantity: z.number().int().min(1).max(99) }))
     .min(1).max(50),
   full_name: z.string().trim().min(1).max(120),
-  phone: z.string().trim().min(8).max(40),
+  phone: z.string().transform((p, ctx) => normalizePhone(p) ?? (ctx.addIssue({ code: "custom", message: "Teléfono inválido." }), z.NEVER)),
   street: z.string().trim().min(3).max(200),
   city: z.string().trim().min(1).max(80),
   region: z.string().trim().refine((r) => REGIONES.includes(r)),

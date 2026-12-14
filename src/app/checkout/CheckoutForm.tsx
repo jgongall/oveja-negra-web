@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Field, inputClass, RegionComuna } from "@/app/cuenta/ProfileFields";
+import { Field, inputClass, PhoneInput, RegionComuna } from "@/app/cuenta/ProfileFields";
 import { Icon } from "@/components/Icon";
 import { cart, cartTotal, useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
@@ -89,9 +89,8 @@ export function CheckoutForm({ profile }: { profile: Profile | null }) {
             <Field label={gift ? "Nombre de quien recibe" : "Nombre completo"} required error="Escribe el nombre de quien recibe.">
               <input name="full_name" defaultValue={own(profile?.full_name)} required maxLength={120} autoComplete={gift ? "off" : "name"} className={inputClass} />
             </Field>
-            <Field label={gift ? "Teléfono de quien recibe" : "Teléfono"} required hint="Para coordinar la entrega." error="Escribe un teléfono de al menos 8 dígitos.">
-              <input name="phone" type="tel" inputMode="tel" defaultValue={own(profile?.phone)} required minLength={8} maxLength={40}
-                autoComplete={gift ? "off" : "tel"} placeholder="+56 9 1234 5678" className={inputClass} />
+            <Field label={gift ? "Teléfono de quien recibe" : "Teléfono"} required hint="Para coordinar la entrega." error="Escribe los 9 dígitos, por ejemplo 9 1234 5678.">
+              <PhoneInput initial={own(profile?.phone)} autoComplete={gift ? "off" : "tel-national"} />
             </Field>
             {/* Para uno mismo parte con la región y comuna del perfil; si es regalo, vacías para elegir las de quien recibe. */}
             <RegionComuna region={own(profile?.region)} city={own(profile?.city)} />

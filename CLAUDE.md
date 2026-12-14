@@ -61,6 +61,8 @@ No hay tests automatizados.
   viejos en `.next/types`: detener el servidor, borrar `.next` y correr `npx next typegen`.
 - Supabase devuelve `numeric` como string o number según el caso: convertir con `Number()` antes de calcular.
 - Mercado Pago rechaza `back_urls`/`notification_url` en localhost; `createCheckout` los omite en dev.
+- `next dev` a veces no recarga reglas nuevas de `globals.css` (el build sí las incluye): si un estilo no aparece,
+  reiniciar el servidor antes de buscar el error.
 
 ## Estado del proyecto
 

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { comunaValida, REGIONES } from "@/lib/comunas";
 import { env } from "@/lib/env";
+import { normalizePhone } from "@/lib/telefono";
 import { verifyStoredImage } from "@/lib/stored-image";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,7 +29,7 @@ const profileSchema = z.object({
   address: z.string().trim().min(3, "Falta la dirección.").max(200),
   city: z.string().trim().min(1, "Elige tu comuna.").max(80),
   region: z.string().trim().refine((r) => REGIONES.includes(r), "Elige tu región."),
-  phone: z.string().trim().min(8, "Falta el teléfono.").max(40),
+  phone: z.string().transform((p, ctx) => normalizePhone(p) ?? (ctx.addIssue({ code: "custom", message: "Escribe un teléfono chileno de 9 dígitos." }), z.NEVER)),
   delivery_notes: z.string().trim().max(200, "Las indicaciones de reparto pueden tener hasta 200 caracteres."),
 }).refine((p) => comunaValida(p.region, p.city), { message: "Elige una comuna de la región seleccionada." });
 
