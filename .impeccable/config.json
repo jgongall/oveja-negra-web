@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "supabase/templates/recuperar-clave.html"
+        ],
+        "createdAt": "2026-12-14T22:38:39.386Z",
+        "reason": "brand palette: crema is a documented brand color in globals.css / docs/CONTEXTO.md"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "supabase/templates/confirmar-cuenta.html"
+        ],
+        "createdAt": "2026-12-14T22:38:39.503Z",
+        "reason": "brand palette: crema is a documented brand color in globals.css / docs/CONTEXTO.md"
+      }
+    ]
+  }
+}
